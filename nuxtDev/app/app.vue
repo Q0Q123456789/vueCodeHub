@@ -17,11 +17,16 @@
 			:percentage="percentage"
 			status="success"
 		/>
+    <ul>
+      <li v-for="item in data?.items" :key="item.path">
+        {{ item.isDirectory ? '📁' : '📄' }} {{ item.name }}
+      </li>
+    </ul>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ElUpload, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 
 const percentage = ref(0)
@@ -47,4 +52,17 @@ const onSuccess = (response: any, file: any, fileList: any) => {
 const onProgress = (event: any, file: any, fileList: any) => {
 	percentage.value = event.percent.toFixed(2)
 }
+
+
+const { data } = await useFetch('/api/directory', {
+  query: { path: 'public' },
+})
+
+console.log(data);
+
+const result = await useFetch('/api/directoryTree', {
+  query: { path: 'public' },
+})
+
+console.log(result);
 </script>
