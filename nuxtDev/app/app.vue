@@ -1,35 +1,78 @@
 <template>
 	<div>
-		<el-upload
-			class="upload-demo"
-			drag
-			action="/api/fileUpload"
-			multiple
-			:show-file-list="false"
-			:on-success="onSuccess"
-			:on-progress="onProgress"
-		>
-			<el-icon class="el-icon-upload"><upload-filled /></el-icon>
-			<div class="el-upload__text">拖拽或者<em>点击上传</em></div>
-		</el-upload>
-
+<!--		<el-upload-->
+<!--			class="upload-demo"-->
+<!--			drag-->
+<!--			action="/api/fileUpload"-->
+<!--			multiple-->
+<!--			:show-file-list="false"-->
+<!--			:on-success="onSuccess"-->
+<!--			:on-progress="onProgress"-->
+<!--      :on-change="onChange"-->
+<!--		>-->
+<!--			<el-icon class="el-icon-upload"><upload-filled /></el-icon>-->
+<!--			<div class="el-upload__text">拖拽或者<em>点击上传</em></div>-->
+<!--		</el-upload>-->
+    <input type="file" multiple @input="handleFileInput">
+    <el-button @click="upload">上传</el-button>
 		<el-progress
 			:percentage="percentage"
 			status="success"
 		/>
-    <ul>
-      <li v-for="item in data?.items" :key="item.path">
-        {{ item.isDirectory ? '📁' : '📄' }} {{ item.name }}
-      </li>
-    </ul>
+
+		<el-tree
+			style="max-width: 600px"
+			:data="result"
+			:props="defaultProps"
+			@node-click="handleNodeClick"
+		>
+			<template #default="{ node, data }">
+				<span class="custom-tree-node">
+					<!-- 根据数据中的类型或是否有子节点显示不同图标 -->
+					<el-icon
+						v-if="data.type === 'directory'"
+						class="node-icon"
+					>
+						<Folder v-if="!node.expanded" />
+						<FolderOpened v-else />
+					</el-icon>
+					<el-icon
+						v-else
+						class="node-icon"
+					>
+						<Document />
+					</el-icon>
+					<span>{{ node.label }}</span>
+				</span>
+			</template>
+		</el-tree>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { ElMessage } from 'element-plus'
-import { UploadFilled } from '@element-plus/icons-vue'
+import { UploadFilled, Folder, Document, FolderOpened } from '@element-plus/icons-vue'
+
+interface Tree {
+	name: string
+	children?: Tree[]
+}
 
 const percentage = ref(0)
+const defaultProps = {
+	children: 'children',
+	label: 'name'
+}
+
+const { handleFileInput, files } = useFileStorage({ clearOldFiles: false });
+
+async function upload() {
+  await $fetch("/api/fileUpload", { method: "POST", body: { files: files.value } });
+}
+
+const onChange = (file: any, fileList: any) => {
+
+}
 
 // 上传成功回调
 const onSuccess = (response: any, file: any, fileList: any) => {
@@ -48,21 +91,24 @@ const onSuccess = (response: any, file: any, fileList: any) => {
 }
 
 // 上传进度回调
-
 const onProgress = (event: any, file: any, fileList: any) => {
-	percentage.value = event.percent.toFixed(2)
+	percentage.value = Number(event.percent.toFixed(2))
 }
 
-
-const { data } = await useFetch('/api/directory', {
-  query: { path: 'public' },
+// 获取树形目录数据
+const result = ref<Tree[]>([])
+const { data } = await useFetch('/api/directoryTree', {
+	query: { path: 'public' }
 })
+result.value = data.value?.data || []
 
-console.log(data);
-
-const result = await useFetch('/api/directoryTree', {
-  query: { path: 'public' },
-})
-
-console.log(result);
+// 点击tree
+const handleNodeClick = (data: any) => {
+	console.log('🚀 ~ handleNodeClick ~ data:', data)
+}
 </script>
+<style lang="less" scoped>
+.node-icon {
+	margin-right: 5px;
+}
+</style>
