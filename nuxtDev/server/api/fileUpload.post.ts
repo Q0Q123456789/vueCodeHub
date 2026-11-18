@@ -22,9 +22,10 @@ export default defineEventHandler(async (event) => {
 		// 写入二进制数据
 		await storage.setItemRaw(uniqueName, file.data)
 	}
-	
+
 	return {
 		message: 'File uploaded successfully',
+		filename: files.map((file) => file.filename),
 		success: true
 	}
 })

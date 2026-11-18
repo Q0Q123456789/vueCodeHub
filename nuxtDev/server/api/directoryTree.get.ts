@@ -12,29 +12,35 @@ interface TreeNode {
 async function buildTree(dir: string, root: string): Promise<TreeNode[]> {
 	const entries = await readdir(dir, { withFileTypes: true })
 	const nodes: TreeNode[] = []
-	
+
 	for (const entry of entries) {
 		// 忽略隐藏文件和 node_modules
 		if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
-		
+
 		const fullPath = join(dir, entry.name)
-		
+
 		if (entry.isDirectory()) {
 			nodes.push({
 				name: entry.name,
-				path: fullPath.replace(root, '').replace(/\\/g, '/'),
+				path: fullPath
+					.replace(root, '')
+					.replace(/\\/g, '/')
+					.replace(/^\/?public/, ''),
 				type: 'directory',
-				children: await buildTree(fullPath, root),
+				children: await buildTree(fullPath, root)
 			})
 		} else {
 			nodes.push({
 				name: entry.name,
-				path: fullPath.replace(root, '').replace(/\\/g, '/'),
-				type: 'file',
+				path: fullPath
+					.replace(root, '')
+					.replace(/\\/g, '/')
+					.replace(/^\/?public/, ''),
+				type: 'file'
 			})
 		}
 	}
-	
+
 	// 目录在前，文件在后
 	return nodes.sort((a, b) => {
 		if (a.type !== b.type) return a.type === 'directory' ? -1 : 1
@@ -45,9 +51,7 @@ async function buildTree(dir: string, root: string): Promise<TreeNode[]> {
 export default defineEventHandler(async (event) => {
 	const query = getQuery(event)
 	const root = process.cwd()
-	const targetDir = query.path
-		? resolve(root, query.path as string)
-		: resolve(root, 'public')
+	const targetDir = query.path ? resolve(root, query.path as string) : resolve(root, 'public')
 
 	if (!targetDir.startsWith(root)) {
 		throw createError({ statusCode: 403, statusMessage: '禁止访问该路径' })
