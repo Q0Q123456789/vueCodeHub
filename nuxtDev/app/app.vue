@@ -76,6 +76,8 @@ const onChange = (file: any, fileList: any) => {
 
 // 上传成功回调
 const onSuccess = (response: any, file: any, fileList: any) => {
+	console.log('🚀 ~ onSuccess ~ response:', response)
+
 	if (response && response.success) {
 		ElMessage({
 			message: response.message || 'File uploaded successfully!',

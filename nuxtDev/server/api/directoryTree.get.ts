@@ -18,7 +18,7 @@ async function buildTree(dir: string, root: string): Promise<TreeNode[]> {
 		if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
 
 		const fullPath = join(dir, entry.name)
-		
+
 		if (entry.isDirectory()) {
 			nodes.push({
 				name: entry.name,
